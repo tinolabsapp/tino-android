@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The manifest is the app's contract with Android: it may ONLY do what is
+  declared here. Note there is deliberately NO android.permission.INTERNET —
+  the OS therefore physically blocks every network access by this app.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Be notified when a new SMS arrives (the live listener). -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <!-- Read the existing inbox (history import + re-sync on app open). -->
+    <uses-permission android:name="android.permission.READ_SMS" />
+
+    <application
+        android:label="Tino"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:allowBackup="false"
+        android:theme="@style/Theme.Tino">
+        <!-- allowBackup=false: the database is never copied into cloud backups. -->
+
+        <!-- Lets the user's OWN email app read the obfuscated report file.
+             This grants no network access to Tino itself. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          The live SMS listener. android:permission=BROADCAST_SMS means only
+          the operating system itself is allowed to trigger it — another app
+          cannot fake an SMS broadcast to feed us false transactions.
+        -->
+        <receiver
+            android:name=".data.SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

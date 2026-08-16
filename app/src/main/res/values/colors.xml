@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Icon background: near-black for a minimal setup. -->
+    <color name="ic_launcher_background">#111111</color>
+</resources>

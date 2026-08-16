@@ -1,0 +1,98 @@
+# ---------------------------------------------------------------------------
+# SECRETS AND SIGNING MATERIAL — keep this block first and never weaken it.
+# A key committed even once lives in the git history forever, and remains
+# extractable after you "delete" it. If any of these have already been
+# committed, do not just delete them: rotate the key and rewrite the history.
+# ---------------------------------------------------------------------------
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+key.properties
+keystore.properties
+signing.properties
+local.properties
+google-services.json
+GoogleService-Info.plist
+secrets.properties
+*.env
+.env
+.env.*
+!.env.example
+
+# ---------------------------------------------------------------------------
+# Gradle
+# ---------------------------------------------------------------------------
+.gradle/
+build/
+captures/
+gradle-app.setting
+!gradle-wrapper.jar
+!gradle-wrapper.properties
+.gradletasknamecache
+
+# ---------------------------------------------------------------------------
+# Android build output
+# ---------------------------------------------------------------------------
+*.apk
+*.aab
+*.ap_
+*.aar
+*.dex
+*.class
+bin/
+gen/
+out/
+release/
+app/release/
+app/debug/
+lint/
+lint-results*.html
+lint-results*.xml
+
+# Native
+obj/
+.externalNativeBuild/
+.cxx/
+
+# ---------------------------------------------------------------------------
+# Android Studio / IntelliJ
+# ---------------------------------------------------------------------------
+*.iml
+.idea/
+!.idea/codeStyles/
+!.idea/inspectionProfiles/
+.navigation/
+freeline/
+freeline_project_description.json
+
+# ---------------------------------------------------------------------------
+# Kotlin
+# ---------------------------------------------------------------------------
+.kotlin/
+kotlin-js-store/
+
+# ---------------------------------------------------------------------------
+# Test and coverage output
+# ---------------------------------------------------------------------------
+/test-results/
+/reports/
+jacoco.exec
+*.exec
+
+# ---------------------------------------------------------------------------
+# OS noise
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+
+# ---------------------------------------------------------------------------
+# Logs and scratch
+# ---------------------------------------------------------------------------
+*.log
+/scratch/
+/tmp/

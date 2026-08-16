@@ -1,0 +1,37 @@
+version: 2
+
+updates:
+  # Gradle dependencies. Grouped so you get one PR a week to review rather
+  # than eleven — for a solo maintainer, ungrouped Dependabot is noise that
+  # trains you to stop reading it.
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      androidx:
+        patterns:
+          - 'androidx.*'
+      kotlin:
+        patterns:
+          - 'org.jetbrains.kotlin*'
+          - 'org.jetbrains.kotlinx*'
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: 'deps'
+
+  # Keep the Actions themselves current — a stale third-party action is a
+  # supply-chain risk in the pipeline that signs your releases.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'ci'

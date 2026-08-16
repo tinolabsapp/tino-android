@@ -1,0 +1,57 @@
+name: Bug report / Informe de error
+description: Something isn't working / Algo no funciona
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Write in **English or Spanish** — both are fine.
+        Gracias por informar. Escribe en **inglés o español** — ambos valen.
+
+        ⚠️ **Security issues do not go here.** Please read [SECURITY.md](../blob/main/SECURITY.md) and report privately.
+        ⚠️ **Los problemas de seguridad no van aquí.** Lee [SECURITY.md](../blob/main/SECURITY.md) e infórmalo en privado.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / ¿Qué pasó?
+      description: What did you expect, and what happened instead? / ¿Qué esperabas y qué ocurrió en su lugar?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Pasos para reproducirlo
+      placeholder: |
+        1. Open the app / Abrir la app
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Tino version / Versión de Tino
+      description: Find it on the About screen / Está en la pantalla Acerca de
+    validations:
+      required: true
+
+  - type: input
+    id: android
+    attributes:
+      label: Android version and device / Versión de Android y dispositivo
+      placeholder: 'Android 15, Pixel 8a'
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else / Capturas o cualquier otra cosa
+      description: |
+        Please blank out any real amounts or descriptions you'd rather not publish — issues are public.
+        Por favor tapa cualquier importe o descripción real que prefieras no publicar — los issues son públicos.
+    validations:
+      required: false

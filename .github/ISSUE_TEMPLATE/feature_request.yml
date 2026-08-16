@@ -1,0 +1,38 @@
+name: Feature request / Propuesta de función
+description: Suggest an idea / Sugiere una idea
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in **English or Spanish**. / Escribe en **inglés o español**.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve? / ¿Qué problema resuelve?
+      description: |
+        Describe the situation you're in, not the solution you have in mind. The underlying problem is usually more useful than the proposed fix.
+        Describe la situación en la que estás, no la solución que tienes en mente.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen? / ¿Qué te gustaría que pasara?
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check / Comprobación de privacidad
+      description: |
+        Tino keeps all data on the device. Features needing any of the below aren't automatically refused, but they have to justify themselves against the threat model — so please be upfront.
+        Tino mantiene todos los datos en el dispositivo. Las funciones que necesiten algo de lo siguiente no se rechazan automáticamente, pero deben justificarse frente al modelo de amenazas.
+      options:
+        - label: This would need a network connection / Necesitaría conexión a internet
+        - label: This would need a new permission / Necesitaría un permiso nuevo
+        - label: This would need a third-party service or SDK / Necesitaría un servicio o SDK de terceros
+        - label: None of the above — this works fully offline / Ninguna — funciona totalmente sin conexión
