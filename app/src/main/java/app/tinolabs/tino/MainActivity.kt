@@ -39,9 +39,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -55,6 +58,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -173,12 +177,19 @@ fun TinoApp() {
         dark -> darkColorScheme()
         else -> lightColorScheme()
     }
+    val tutorial = remember { TutorialState() }
     MaterialTheme(colorScheme = scheme) {
         // safeDrawingPadding: targetSdk 35 draws edge-to-edge by default, so
         // without this the content slides under the status bar / camera cutout.
         Surface(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-                PermissionGate()
+                CompositionLocalProvider(LocalTutorial provides tutorial) {
+                    PermissionGate()
+                }
+                TutorialOverlay(tutorial, onDone = {
+                    context.getSharedPreferences("tino_prefs", 0)
+                        .edit().putBoolean("tutorial_done", true).apply()
+                })
             }
         }
     }
@@ -273,6 +284,14 @@ private fun Dashboard(smsGranted: Boolean = true) {
 
     var syncStatus by remember { mutableStateOf("") }
     var screen by rememberSaveable { mutableStateOf("dash") }
+    val tutorial = LocalTutorial.current
+
+    // First run: start the spotlight tutorial automatically (senior-friendly).
+    LaunchedEffect(Unit) {
+        val done = context.getSharedPreferences("tino_prefs", 0)
+            .getBoolean("tutorial_done", false)
+        if (!done && tutorial != null && tutorial.step < 0) tutorial.step = 0
+    }
 
     // System back walks BACK inside the app instead of closing it:
     // bulk -> unknown -> dash; insights/about -> dash. On dash, back exits.
@@ -342,7 +361,7 @@ private fun Dashboard(smsGranted: Boolean = true) {
                     Modifier.weight(0.45f).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    HeaderRow(unrecognized.size, onUnknown = { screen = "unknown" }, onSync = { syncNow() }, onAdd = { manualEntry = true }, onInsights = { screen = "insights" })
+                    HeaderRow(unrecognized.size, onUnknown = { screen = "unknown" }, onSync = { syncNow() }, onAdd = { manualEntry = true }, onInsights = { screen = "insights" }, onTutorial = { tutorial?.step = 0 }, onAbout = { screen = "about" })
                     if (!smsGranted) ManualBanner()
                     ChipsRow(account, accounts,
                         onAccount = { selectedAccount = it; selectedMonth = null })
@@ -352,7 +371,6 @@ private fun Dashboard(smsGranted: Boolean = true) {
                         onSelect = { selectedMonth = it },
                     )
                     MonthStrip(months, yearMonth, onSelect = { selectedMonth = it })
-                    TextButton(onClick = { screen = "about" }) { Text(stringResource(R.string.about), fontSize = 12.sp) }
                 }
                 Surface(
                     Modifier.weight(0.55f),
@@ -364,7 +382,7 @@ private fun Dashboard(smsGranted: Boolean = true) {
             }
         } else {
             Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                HeaderRow(unrecognized.size, onUnknown = { screen = "unknown" }, onSync = { syncNow() }, onAdd = { manualEntry = true }, onInsights = { screen = "insights" })
+                HeaderRow(unrecognized.size, onUnknown = { screen = "unknown" }, onSync = { syncNow() }, onAdd = { manualEntry = true }, onInsights = { screen = "insights" }, onTutorial = { tutorial?.step = 0 }, onAbout = { screen = "about" })
                     if (!smsGranted) ManualBanner()
                 ChipsRow(account, accounts,
                     onAccount = { selectedAccount = it; selectedMonth = null })
@@ -378,7 +396,6 @@ private fun Dashboard(smsGranted: Boolean = true) {
                         )
                         Spacer(Modifier.height(16.dp))
                         MonthStrip(months, yearMonth, onSelect = { selectedMonth = it })
-                        TextButton(onClick = { screen = "about" }) { Text(stringResource(R.string.about), fontSize = 12.sp) }
                         Spacer(Modifier.height(4.dp))
                     },
                 )
@@ -415,7 +432,10 @@ private fun HeaderRow(
     onSync: () -> Unit,
     onAdd: () -> Unit,
     onInsights: () -> Unit,
+    onTutorial: () -> Unit,
+    onAbout: () -> Unit,
 ) {
+    val tut = LocalTutorial.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             stringResource(R.string.app_name),
@@ -428,7 +448,7 @@ private fun HeaderRow(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primaryContainer,
             onClick = onUnknown,
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier.size(40.dp).tutorialTarget(tut, "unknown"),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Text(
@@ -439,14 +459,38 @@ private fun HeaderRow(
                 )
             }
         }
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+        Surface(
+            shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer,
+            modifier = Modifier.tutorialTarget(tut, "insights"),
+        ) {
             IconButton(onClick = onInsights, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.Filled.Insights, contentDescription = stringResource(R.string.insights))
             }
         }
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
-            IconButton(onClick = onAdd, modifier = Modifier.size(40.dp)) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.manual_add))
+        Box {
+            var menuOpen by remember { mutableStateOf(false) }
+            Surface(
+                shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer,
+                modifier = Modifier.tutorialTarget(tut, "menu"),
+            ) {
+                IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.menu))
+                }
+            }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.manual_add)) },
+                    leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                    onClick = { menuOpen = false; onAdd() },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.menu_tutorial)) },
+                    onClick = { menuOpen = false; onTutorial() },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.about)) },
+                    onClick = { menuOpen = false; onAbout() },
+                )
             }
         }
         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
@@ -520,6 +564,7 @@ private fun SummaryCard(
                     fontSize = heroSize.sp, fontWeight = FontWeight.SemiBold,
                     letterSpacing = (-1).sp,
                     color = if (net >= 0) MONEY_IN_COLOR else MONEY_OUT_COLOR,
+                    modifier = Modifier.tutorialTarget(LocalTutorial.current, "hero"),
                 )
                 Text(
                     stringResource(R.string.net_caption),
@@ -527,7 +572,10 @@ private fun SummaryCard(
                 )
             }
             // in / out tiles
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.tutorialTarget(LocalTutorial.current, "tiles"),
+            ) {
                 MoneyTile(stringResource(R.string.money_in), inCents, MONEY_IN_COLOR, Modifier.weight(1f))
                 MoneyTile(stringResource(R.string.money_out), -outCents, MONEY_OUT_COLOR, Modifier.weight(1f))
             }
@@ -582,7 +630,10 @@ private fun MonthStrip(months: List<MonthTotal>, selected: String, onSelect: (St
     // Only the last 12 months: older history stays reachable via the < chevron.
     val shown = months.take(12)
     val maxValue = shown.maxOf { maxOf(it.inCents, it.outCents) }.coerceAtLeast(1)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.tutorialTarget(LocalTutorial.current, "months"),
+    ) {
         items(shown.reversed(), key = { it.yearMonth }) { m ->
             val isSel = m.yearMonth == selected
             Surface(
@@ -629,7 +680,7 @@ internal fun GroupedTransactionList(
     val groups = remember(transactions) {
         transactions.orEmpty().groupBy { dayHeader(it.txDateMillis) }
     }
-    LazyColumn(modifier) {
+    LazyColumn(modifier.tutorialTarget(LocalTutorial.current, "list")) {
         headerContent?.let { item(key = "header") { it() } }
         groups.forEach { (day, rows) ->
             item(key = "day-$day") {

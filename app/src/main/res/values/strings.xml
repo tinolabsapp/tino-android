@@ -96,4 +96,16 @@
     <string name="privacy_policy">Privacy policy</string>
     <string name="donate_title">Support a charity</string>
     <string name="donate_hint">Tino is free, forever. If it helps you, consider donating directly to this month\'s featured charities (opens your browser — the app itself stays offline):</string>
+    <string name="menu">Menu</string>
+    <string name="menu_tutorial">Show tutorial</string>
+    <string name="tut_step_counter">Step %1$d of %2$d</string>
+    <string name="tut_next">Next</string>
+    <string name="tut_done">Got it!</string>
+    <string name="tut_hero">This big number is your month\'s result: money received minus money spent. Green means you saved; red means you spent more than you received.</string>
+    <string name="tut_tiles">These two boxes show the totals: MONEY IN is everything you received, MONEY OUT is everything you spent this month.</string>
+    <string name="tut_months">Each small box is one month. Tap any month to see it. Green bar = received, red bar = spent.</string>
+    <string name="tut_list">Every purchase and payment appears here automatically, taken from your bank\'s SMS messages. Newest first, grouped by day.</string>
+    <string name="tut_unknown">This number counts bank messages the app didn\'t understand. Tap it to see them and teach the app what they are — it only has to be taught once.</string>
+    <string name="tut_insights">Tap here to see where your money went: your top stores and biggest spending days.</string>
+    <string name="tut_menu">The menu has everything else: add a purchase by hand, replay this tutorial, and the About page with the privacy information.</string>
 </resources>

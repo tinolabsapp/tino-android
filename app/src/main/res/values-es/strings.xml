@@ -96,4 +96,16 @@
     <string name="privacy_policy">Política de privacidad</string>
     <string name="donate_title">Apoya una organización benéfica</string>
     <string name="donate_hint">Tino es gratis, para siempre. Si te ayuda, considera donar directamente a las organizaciones del mes (se abre tu navegador — la app permanece sin internet):</string>
+    <string name="menu">Menú</string>
+    <string name="menu_tutorial">Ver tutorial</string>
+    <string name="tut_step_counter">Paso %1$d de %2$d</string>
+    <string name="tut_next">Siguiente</string>
+    <string name="tut_done">¡Entendido!</string>
+    <string name="tut_hero">Este número grande es el resultado de tu mes: dinero recibido menos dinero gastado. Verde significa que ahorraste; rojo, que gastaste más de lo que recibiste.</string>
+    <string name="tut_tiles">Estas dos cajas muestran los totales: ENTRADAS es todo lo que recibiste, SALIDAS es todo lo que gastaste este mes.</string>
+    <string name="tut_months">Cada cajita es un mes. Toca cualquier mes para verlo. Barra verde = recibido, barra roja = gastado.</string>
+    <string name="tut_list">Cada compra y pago aparece aquí automáticamente, tomado de los SMS de tu banco. Lo más reciente primero, agrupado por día.</string>
+    <string name="tut_unknown">Este número cuenta los mensajes del banco que la app no entendió. Tócalo para verlos y enseñarle a la app qué son — solo hay que enseñárselo una vez.</string>
+    <string name="tut_insights">Toca aquí para ver a dónde se fue tu dinero: tus tiendas principales y tus días de mayor gasto.</string>
+    <string name="tut_menu">El menú tiene todo lo demás: añadir una compra a mano, repetir este tutorial y la página Acerca de con la información de privacidad.</string>
 </resources>
